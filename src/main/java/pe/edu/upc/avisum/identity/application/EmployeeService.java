@@ -51,14 +51,24 @@ public class EmployeeService {
         return employee;
     }
 
-    /** Alta de conductor: el servidor asigna el código EMP-### a partir del id, sin reutilizar los de eliminados. */
+    /** Alta sin correo (la usa el DataSeeder). */
     @Transactional
     public Employee create(String firstName, String lastName, String dni, String plateNumber, EmployeeStatus status) {
+        return create(firstName, lastName, dni, plateNumber, null, status);
+    }
+
+    /** Alta de conductor: el servidor asigna el código EMP-### a partir del id, sin reutilizar los de eliminados. */
+    @Transactional
+    public Employee create(String firstName, String lastName, String dni, String plateNumber,
+                           String email, EmployeeStatus status) {
         if (repository.existsByDni(dni)) {
             throw new ConflictException("Ya existe un conductor con este DNI");
         }
         Employee employee = repository.save(
                 new Employee(firstName.trim(), lastName.trim(), dni, plateNumber.trim().toUpperCase()));
+        if (email != null && !email.isBlank()) {
+            employee.setEmail(email.trim().toLowerCase());
+        }
         if (status != null) {
             employee.setStatus(status);
         }
@@ -68,7 +78,7 @@ public class EmployeeService {
 
     @Transactional
     public Employee update(Long id, String firstName, String lastName, String dni,
-                           String plateNumber, EmployeeStatus status) {
+                           String plateNumber, String email, EmployeeStatus status) {
         Employee employee = get(id);
 
         if (firstName != null || lastName != null) {
@@ -84,6 +94,9 @@ public class EmployeeService {
         }
         if (plateNumber != null) {
             employee.setPlateNumber(plateNumber.trim().toUpperCase());
+        }
+        if (email != null) {
+            employee.setEmail(email.isBlank() ? null : email.trim().toLowerCase());
         }
         if (status != null) {
             employee.setStatus(status);

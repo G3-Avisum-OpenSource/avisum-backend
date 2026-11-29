@@ -11,7 +11,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import pe.edu.upc.avisum.identity.application.EmailService;
 import pe.edu.upc.avisum.identity.application.EmployeeService;
+import pe.edu.upc.avisum.identity.domain.model.Employee;
 
 import java.util.List;
 import java.util.Map;
@@ -21,9 +23,11 @@ import java.util.Map;
 public class EmployeeController {
 
     private final EmployeeService service;
+    private final EmailService emailService;
 
-    public EmployeeController(EmployeeService service) {
+    public EmployeeController(EmployeeService service, EmailService emailService) {
         this.service = service;
+        this.emailService = emailService;
     }
 
     @GetMapping
@@ -45,14 +49,19 @@ public class EmployeeController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public EmployeeResource create(@Valid @RequestBody EmployeeRequest request) {
-        return EmployeeResource.from(service.create(
-                request.firstName(), request.lastName(), request.dni(), request.plateNumber(), request.status()));
+        Employee created = service.create(
+                request.firstName(), request.lastName(), request.dni(), request.plateNumber(),
+                request.email(), request.status());
+        // La transaccion ya se confirmo; el correo se envia aparte (async) y nunca rompe el alta.
+        emailService.sendWelcome(created);
+        return EmployeeResource.from(created);
     }
 
     @PatchMapping("/{id}")
     public EmployeeResource update(@PathVariable("id") Long id, @Valid @RequestBody EmployeePatchRequest request) {
         return EmployeeResource.from(service.update(
-                id, request.firstName(), request.lastName(), request.dni(), request.plateNumber(), request.status()));
+                id, request.firstName(), request.lastName(), request.dni(), request.plateNumber(),
+                request.email(), request.status()));
     }
 
     @DeleteMapping("/{id}")

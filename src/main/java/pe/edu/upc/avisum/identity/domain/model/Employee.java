@@ -33,7 +33,9 @@ public class Employee {
 
     @Column(nullable = false, unique = true, length = 8)
     private String dni;
-
+    /** Correo del conductor (opcional). Se usa para enviarle sus credenciales al registrarlo. */
+    @Column(length = 120)
+    private String email;
     /** Sin restricción de unicidad: al reasignar unidades, dos conductores intercambian de placa. */
     @Column(name = "plate_number", nullable = false, length = 10)
     private String plateNumber;
@@ -65,9 +67,11 @@ public class Employee {
     public String getDni() { return dni; }
     public String getPlateNumber() { return plateNumber; }
     public EmployeeStatus getStatus() { return status; }
+    public String getEmail() { return email; }
 
     public void setEmployeeCode(String employeeCode) { this.employeeCode = employeeCode; }
     public void setDni(String dni) { this.dni = dni; }
     public void setPlateNumber(String plateNumber) { this.plateNumber = plateNumber; }
     public void setStatus(EmployeeStatus status) { this.status = status; }
+    public void setEmail(String email) { this.email = email; }
 }

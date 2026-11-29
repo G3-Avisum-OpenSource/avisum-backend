@@ -11,11 +11,13 @@ public record EmployeeResource(
         String fullName,
         String dni,
         String plateNumber,
+        String email,
         EmployeeStatus status) {
 
     public static EmployeeResource from(Employee e) {
         return new EmployeeResource(
                 e.getId(), e.getEmployeeCode(), e.getFirstName(), e.getLastName(),
-                e.getFullName(), e.getDni(), e.getPlateNumber(), e.getStatus());
+                e.getFullName(), e.getDni(), e.getPlateNumber(), e.getEmail(), e.getStatus());
     }
 }
+
