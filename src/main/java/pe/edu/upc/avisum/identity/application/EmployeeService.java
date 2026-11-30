@@ -10,7 +10,9 @@ import pe.edu.upc.avisum.shared.exception.ConflictException;
 import pe.edu.upc.avisum.shared.exception.ForbiddenException;
 import pe.edu.upc.avisum.shared.exception.NotFoundException;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class EmployeeService {
@@ -37,8 +39,8 @@ public class EmployeeService {
     }
 
     /**
-     * Valida la identidad del conductor por su código (US01, US14).
-     * Acepta minúsculas, espacios y el prefijo "QR-". 404 si no existe, 403 si está desactivado.
+     * Valida la identidad del conductor por su codigo (US01, US14).
+     * Acepta minusculas, espacios y el prefijo "QR-". 404 si no existe, 403 si esta desactivado.
      */
     @Transactional(readOnly = true)
     public Employee validateByCode(String rawCode) {
@@ -57,7 +59,7 @@ public class EmployeeService {
         return create(firstName, lastName, dni, plateNumber, null, status);
     }
 
-    /** Alta de conductor: el servidor asigna el código EMP-### a partir del id, sin reutilizar los de eliminados. */
+    /** Alta de conductor: el servidor asigna el menor codigo EMP-### libre (reutiliza los de eliminados). */
     @Transactional
     public Employee create(String firstName, String lastName, String dni, String plateNumber,
                            String email, EmployeeStatus status) {
@@ -72,8 +74,23 @@ public class EmployeeService {
         if (status != null) {
             employee.setStatus(status);
         }
-        employee.setEmployeeCode(String.format("EMP-%03d", employee.getId()));
+        employee.setEmployeeCode(nextEmployeeCode());
         return repository.save(employee);
+    }
+
+    /** Devuelve el menor EMP-### libre: reutiliza los numeros de conductores eliminados. */
+    private String nextEmployeeCode() {
+        Set<Integer> used = new HashSet<>();
+        for (String code : repository.findAllCodes()) {
+            if (code != null && code.matches("EMP-\\d{1,6}")) {
+                used.add(Integer.parseInt(code.substring(4)));
+            }
+        }
+        int n = 1;
+        while (used.contains(n)) {
+            n++;
+        }
+        return String.format("EMP-%03d", n);
     }
 
     @Transactional
